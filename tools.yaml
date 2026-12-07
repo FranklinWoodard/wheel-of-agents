@@ -19,7 +19,7 @@ tools:
 
   - id: jobgrind
     name: jobgrind
-    base_url: http://127.0.0.1:8000    # `jobgrind serve`
+    base_url: http://127.0.0.1:8000    # `jobgrind serve --port 8000`
     health: /docs
     auth:
       header: X-API-Key
