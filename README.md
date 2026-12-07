@@ -27,7 +27,7 @@ cp ../.env.example ../.env          # set BTC_ADMIN_KEY = bitcoin-dashboard's AD
 uvicorn hub.main:create_app --factory --port 8765 --reload
 
 # 3. Hub frontend
-cd frontend && npm install && npm run dev   # http://127.0.0.1:5174
+cd frontend && npm install && npm run dev   # http://127.0.0.1:5174 (fails if 5174 is taken)
 ```
 
 Tests: `cd backend && pytest` (offline; tool services are faked).
