@@ -1,0 +1,32 @@
+# Wheel of Agents: every tool on the wheel.
+# Each tool is its own local service. The hub backend calls it; the browser never does.
+# Secrets live in .env. Here you only name the env var that holds each key.
+
+tools:
+  - id: articles                       # lowercase, dashes; used in hub URLs
+    name: Article Generator
+    base_url: http://127.0.0.1:8001    # bitcoin-dashboard backend (run it with --port 8001)
+    health: /health
+    auth:
+      header: X-Admin-Key
+      env: BTC_ADMIN_KEY
+    panel: article-review              # React panel in frontend/src/panels/index.js
+    actions:                           # only these calls can go through the hub
+      generate: POST /api/articles/generate
+      pending:  GET  /api/articles/pending
+      approve:  POST /api/articles/approve
+      reject:   POST /api/articles/reject
+
+  - id: jobgrind
+    name: jobgrind
+    base_url: http://127.0.0.1:8000    # `jobgrind serve`
+    health: /docs
+    auth:
+      header: X-API-Key
+      env: JOBGRIND_API_KEY
+    panel: job-pipeline                # not built yet
+    enabled: false
+    actions:
+      list: GET  /jobs
+      add:  POST /jobs
+      followups: GET /followups

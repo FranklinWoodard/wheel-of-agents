@@ -1,0 +1,38 @@
+/* Design tokens. Source of truth: docs/design.md. Components use these, never raw hex. */
+:root {
+  /* Color */
+  --bg: #15181B;
+  --surface: #1E2226;
+  --surface-raised: #262B30;
+  --border: #2A3036;
+  --text-primary: #F4F6F8;
+  --text-secondary: #C8D0D8;
+  --text-tertiary: #A9B4BF;
+  --text-muted: #8C98A4;
+  --label: #7FA0C0;
+  --accent: #B85C38;        /* fills only, never small text */
+  --link: #E0835C;
+  --link-hover: #F09A75;
+  --chart-secondary: #6E8FAE;
+  --prose: #DDE3E8;
+  --event-block: #6FA58A;  /* "a block arrived" only; never for up/down changes */
+  --wave-rgb: 127, 160, 192;   /* --label as RGB, for the replay wave */
+  --event-rgb: 111, 165, 138;  /* --event-block as RGB, for the block wave */
+  --accent-rgb: 184, 92, 56;
+  --link-rgb: 224, 131, 92;
+  --overlay: rgba(21, 24, 27, 0.85);
+
+  /* Type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --content-max: 1200px;
+  --reading-max: 680px;
+  --gutter: 32px;
+  --gap: 20px;
+  --radius: 12px;
+  --radius-sm: 6px;
+  --header-h: 68px;
+}
