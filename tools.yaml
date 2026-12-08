@@ -17,6 +17,20 @@ tools:
       approve:  POST /api/articles/approve
       reject:   POST /api/articles/reject
 
+  - id: articles-live
+    name: Article Generator (live)
+    base_url: https://api.franklinwoodard.com   # production; approving here publishes on franklinwoodard.com
+    health: /health
+    auth:
+      header: X-Admin-Key
+      env: BTC_ADMIN_KEY_LIVE          # production ADMIN_KEY, not the local one
+    panel: article-review
+    actions:
+      generate: POST /api/articles/generate
+      pending:  GET  /api/articles/pending
+      approve:  POST /api/articles/approve
+      reject:   POST /api/articles/reject
+
   - id: jobgrind
     name: jobgrind
     base_url: http://127.0.0.1:8000    # `jobgrind serve --port 8000`

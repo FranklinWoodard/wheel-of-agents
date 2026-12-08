@@ -10,7 +10,8 @@ instead of curl.
 ```
 browser ──▶ hub frontend (:5174) ──▶ hub backend (:8765) ──▶ tool services
                                        reads tools.yaml        articles  :8001
-                                       holds the keys          jobgrind  :8000 (off for now)
+                                       holds the keys          articles-live  api.franklinwoodard.com
+                                                               jobgrind  :8000 (off for now)
 ```
 
 ## Run it

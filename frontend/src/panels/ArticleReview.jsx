@@ -73,7 +73,7 @@ export default function ArticleReview({ tool, up }) {
     return (
       <section>
         <h2>{tool.name}</h2>
-        <p className="error">Offline. Start bitcoin-dashboard's backend on port 8001.</p>
+        <p className="error">Offline: the hub can't reach this tool. Check that its backend is running and that its address in tools.yaml is right.</p>
       </section>
     )
   }
