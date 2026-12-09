@@ -60,6 +60,7 @@ textarea {
 .badge { font-size: 12px; font-family: var(--font-mono); }
 .badge.pass { color: var(--event-block); }
 .badge.fail { color: var(--link); }
+.badge.wait { color: var(--text-muted); }
 
 .detail h3 { font-size: 30px; margin: 0 0 12px; line-height: 1.2; }
 .serif, .prose, .summary { font-family: var(--font-serif); }

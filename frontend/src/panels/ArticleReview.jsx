@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { act } from '../api.js'
 
 // Generate → review checks and critic → approve / override / reject.
 // Talks to bitcoin-dashboard's /api/articles/* through the hub.
+// Generation runs in the background on the tool: a draft is `running`, then `ready` or `failed`.
+
+const POLL_MS = 5000
 
 export default function ArticleReview({ tool, up }) {
   const [prompt, setPrompt] = useState('')
@@ -19,8 +22,10 @@ export default function ArticleReview({ tool, up }) {
       const list = await act(tool.id, 'pending')
       list.sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
       setDrafts(list)
+      return list
     } catch (e) {
       setMessage({ kind: 'error', text: e.message })
+      return null
     }
   }, [tool.id])
 
@@ -28,19 +33,40 @@ export default function ArticleReview({ tool, up }) {
     if (up) refresh()
   }, [up, refresh])
 
+  // While any draft is generating, poll; report the one we started when it finishes.
+  const watching = useRef(null)
+  const anyRunning = drafts.some((d) => d.status === 'running')
+  useEffect(() => {
+    if (!anyRunning) return
+    const timer = setInterval(async () => {
+      const list = await refresh()
+      const mine = list?.find((d) => d.draft_id === watching.current)
+      if (!mine || mine.status === 'running') return
+      watching.current = null
+      setMessage(
+        mine.status === 'failed'
+          ? { kind: 'error', text: `Generation failed: ${mine.error ?? 'unknown error'}` }
+          : isReady(mine)
+            ? { kind: 'ok', text: 'Draft passed all checks.' }
+            : { kind: 'warn', text: 'Draft has issues. Review before approving.' },
+      )
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [anyRunning, refresh])
+
   const selected = drafts.find((d) => d.draft_id === selectedId)
 
   async function generate(e) {
     e.preventDefault()
     if (!prompt.trim()) return
     setBusy('generate')
-    setMessage({ kind: 'info', text: 'Drafting, checking sources and running the critic. This can take a minute.' })
     try {
       const d = await run('generate', { prompt: prompt.trim() })
       setPrompt('')
+      watching.current = d.draft_id
       await refresh()
       setSelectedId(d.draft_id)
-      setMessage({ kind: d.ready_for_approval ? 'ok' : 'warn', text: d.ready_for_approval ? 'Draft passed all checks.' : 'Draft has issues. Review before approving.' })
+      setMessage({ kind: 'info', text: 'Generating in the background: drafting, checking sources, critic, maybe one rewrite. This can take a few minutes.' })
     } catch (err) {
       setMessage({ kind: 'error', text: err.message })
     } finally {
@@ -108,17 +134,19 @@ export default function ArticleReview({ tool, up }) {
           {drafts.length === 0 && <p className="muted">No drafts waiting.</p>}
           {drafts.map((d) => {
             const errors = d.eval_errors?.length ?? 0
-            const pass = errors === 0 && d.critic?.pass === true
+            const badge =
+              d.status === 'running' ? { cls: 'wait', text: 'generating…' }
+              : d.status === 'failed' ? { cls: 'fail', text: 'failed' }
+              : isReady(d) ? { cls: 'pass', text: 'ready' }
+              : { cls: 'fail', text: `${errors} issue${errors === 1 ? '' : 's'} · critic ${d.critic?.score ?? '?'}/5` }
             return (
               <button
                 key={d.draft_id}
                 className={`draft ${d.draft_id === selectedId ? 'active' : ''}`}
                 onClick={() => { setSelectedId(d.draft_id); setConfirmOverride(false) }}
               >
-                <span className="title">{d.article?.title ?? '(untitled)'}</span>
-                <span className={`badge ${pass ? 'pass' : 'fail'}`}>
-                  {pass ? 'ready' : `${errors} issue${errors === 1 ? '' : 's'} · critic ${d.critic?.score ?? '?'}/5`}
-                </span>
+                <span className="title">{d.article?.title ?? d.prompt ?? '(untitled)'}</span>
+                <span className={`badge ${badge.cls}`}>{badge.text}</span>
               </button>
             )
           })}
@@ -126,8 +154,20 @@ export default function ArticleReview({ tool, up }) {
 
         <div className="card detail">
           {!selected && <p className="muted">Select a draft to review.</p>}
-          {selected && <DraftDetail d={selected} />}
-          {selected && (
+          {selected?.status === 'running' && <p className="muted">Still generating “{selected.prompt}”. This updates by itself.</p>}
+          {selected?.status === 'failed' && (
+            <div className="issues">
+              <p className="issue">Generation failed: {selected.error ?? 'unknown error'}</p>
+              <p className="issue">Prompt: {selected.prompt}</p>
+            </div>
+          )}
+          {selected?.status === 'failed' && (
+            <div className="actions">
+              <button className="danger" onClick={() => decide('reject')} disabled={busy !== null}>Remove</button>
+            </div>
+          )}
+          {selected && hasArticle(selected) && <DraftDetail d={selected} />}
+          {selected && hasArticle(selected) && (
             <div className="actions">
               <button onClick={() => decide('approve')} disabled={busy !== null}>
                 {busy === 'approve' ? 'Approving…' : 'Approve'}
@@ -150,6 +190,14 @@ export default function ArticleReview({ tool, up }) {
       </div>
     </section>
   )
+}
+
+function hasArticle(d) {
+  return d.status !== 'running' && d.status !== 'failed' && !!d.article
+}
+
+function isReady(d) {
+  return (d.eval_errors?.length ?? 0) === 0 && d.critic?.pass === true
 }
 
 function DraftDetail({ d }) {
