@@ -19,11 +19,11 @@ tools:
 
   - id: articles-live
     name: Article Generator (live)
-    base_url: https://api.franklinwoodard.com   # production; approving here publishes on franklinwoodard.com
+    base_url: https://api.franklinwoodard.com   # production; holds only the drafts key, so approve returns 403
     health: /health
     auth:
       header: X-Admin-Key
-      env: BTC_ADMIN_KEY_LIVE          # production ADMIN_KEY, not the local one
+      env: BTC_DRAFTS_KEY_LIVE         # production DRAFTS_KEY: can't publish
     panel: article-review
     actions:
       generate: POST /api/articles/generate
