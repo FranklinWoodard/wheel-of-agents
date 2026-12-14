@@ -48,6 +48,10 @@ Tests: `cd backend && pytest` (offline; tool services are faked).
 - Action calls need an `X-Hub: 1` header. Custom headers force a CORS preflight the hub never
   approves, so other sites in your browser can't trigger actions on localhost.
 - Everything binds to 127.0.0.1.
+- Least privilege for production: `articles-live` holds the backend's **drafts** key, which can
+  generate, list and reject but not publish (approve returns 403). Publishing to the live site is a
+  manual step with the publish key from the password manager (bitcoin-dashboard `docs/deploy.md`).
+  A leaked `.env` can spend LLM credits, but it can't put anything on franklinwoodard.com.
 
 ## Roadmap
 
